@@ -9,6 +9,9 @@ exceto quando você mesmo pede para baixar uma URL ou ler feeds.
     python boitata.py relatorio https://exemplo.org/analise.html --json
     python boitata.py feeds feeds/osint.txt --limit 3
     python boitata.py gerar "APT29 has used"
+    python boitata.py relatorio analise.pdf.txt --formato html --saida relatorio.html --dettect caso
+    python boitata.py caca T1059 --siem splunk wazuh
+    python boitata.py iocs analise.txt
 """
 from __future__ import annotations
 
@@ -24,6 +27,11 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+
+from conhecimento import NOME_SIEM, SIEMS, Conhecimento, dettect_fontes, dettect_tecnicas
+from relatorio import frases as _frases_relatorio
+from relatorio import html as html_relatorio
+from relatorio import iocs, markdown, montar
 
 AQUI = Path(__file__).resolve().parent
 PEDACOS = re.compile(r" ?[A-Za-zÀ-ÿ]+| ?[0-9]+| ?[^\sA-Za-zÀ-ÿ0-9]+|\n| +")
@@ -193,9 +201,8 @@ def sem_html(texto: str) -> str:
 
 
 def frases(texto: str, minimo: int = 25) -> list[str]:
-    texto = re.sub(r"[ \t]+", " ", texto)
-    partes = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+", texto)
-    return [p.strip() for p in partes if len(p.strip()) >= minimo]
+    """Frases de um relatório: junta linhas partidas (texto de PDF), separa listas e respeita abreviações (ver relatorio.py)."""
+    return _frases_relatorio(texto, minimo)
 
 
 def ler_fonte(fonte: str) -> str:
@@ -276,6 +283,36 @@ def mostrar(top, recuo="  "):
         print(f"{recuo}{t['tecnica']:6s} {t['prob']*100:5.1f}%  {t['nome']}  [{', '.join(t['taticas'])}]")
 
 
+def caca(base: Conhecimento, a) -> int:
+    """Hunting por técnica, sem o modelo: o que o pacote de conhecimento tem para cada ID."""
+    saida = []
+    for t in a.tecnicas:
+        k = base.tecnica(t)
+        if not k:
+            print(f"{t}: técnica não está no pacote (só técnicas ativas do ATT&CK Enterprise)", file=sys.stderr); continue
+        regras = {s: base.regras(t, s, a.n) for s in a.siem}
+        if a.json:
+            saida.append({"tecnica": t.upper().split(".")[0], **{c: k[c] for c in ("nome", "taticas", "d3fend", "react", "componentes", "mitigacoes")},
+                          "regras": {s: [{"titulo": r["titulo"], "nivel": r["nivel"], "url": r["url"], "query": r["q"][s]} for r in rs] for s, rs in regras.items()}})
+            continue
+        print(f"\n## {t.upper().split('.')[0]} · {k['nome']}  [{', '.join(k['taticas'])}]")
+        for s, rs in regras.items():
+            for r in rs:
+                print(f"\n# {NOME_SIEM[s]} · {r['titulo']} ({r['nivel']}) · {r['url']}")
+                print(r["q"][s])
+            if not rs:
+                print(f"\n# {NOME_SIEM[s]}: nenhuma regra Sigma convertida para esta técnica")
+        if k["componentes"]:
+            print(f"\nTelemetria: {', '.join(k['componentes'])}")
+        if k["d3fend"]:
+            print("D3FEND: " + ", ".join(f"{d['id']} {d['nome']} ({d['tatica']})" for d in k["d3fend"][:10]))
+        if k["react"]:
+            print("RE&CT: " + ", ".join(f"{x['id']} {x['nome']}" for x in k["react"][:10]))
+    if a.json:
+        print(json.dumps(saida, ensure_ascii=False, indent=1))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -284,7 +321,19 @@ def main(argv=None):
     r = sub.add_parser("relatorio", help="mapeia um relatório (arquivo, URL ou '-') para ATT&CK, com evidências")
     r.add_argument("fonte"); r.add_argument("--limiar", type=float, default=0.35)
     r.add_argument("--todas", action="store_true", help="não descarta frases fora do domínio")
-    r.add_argument("--json", action="store_true"); r.add_argument("--navigator", metavar="ARQ", help="salva camada do ATT&CK Navigator")
+    r.add_argument("--json", action="store_true", help="o mapeamento cru, em JSON (o mesmo que --formato json sem o pacote)")
+    r.add_argument("--navigator", metavar="ARQ", help="salva camada do ATT&CK Navigator")
+    r.add_argument("--formato", choices=["texto", "md", "html", "completo"], default="texto",
+                   help="md/html: relatório completo com hunting, regras, D3FEND, RE&CT e telemetria; completo: o mesmo em JSON")
+    r.add_argument("--saida", metavar="ARQ", help="grava o relatório num arquivo em vez de imprimir")
+    r.add_argument("--siem", nargs="+", choices=SIEMS, default=["splunk", "elastic", "kql", "wazuh"], help="SIEMs das queries de hunting")
+    r.add_argument("--regras", type=int, default=2, help="regras por técnica e SIEM no relatório")
+    r.add_argument("--dettect", metavar="PREFIXO", help="grava PREFIXO-tecnicas.yaml e PREFIXO-fontes.yaml no formato do DeTT&CT")
+    h = sub.add_parser("caca", help="queries de hunting, detecção e resposta para técnicas (ex.: T1059 T1003.001)")
+    h.add_argument("tecnicas", nargs="+"); h.add_argument("--siem", nargs="+", choices=SIEMS, default=list(SIEMS))
+    h.add_argument("-n", type=int, default=3, help="regras por SIEM"); h.add_argument("--json", action="store_true")
+    o = sub.add_parser("iocs", help="extrai indicadores (IPs, domínios, URLs, hashes, CVEs), inclusive ofuscados")
+    o.add_argument("fonte"); o.add_argument("--json", action="store_true")
     f = sub.add_parser("feeds", help="lê feeds RSS/Atom e marca cada item com técnicas")
     f.add_argument("files", nargs="*", default=[str(AQUI / "feeds" / "osint.txt")])
     f.add_argument("--limit", type=int, default=3); f.add_argument("--timeout", type=int, default=15)
@@ -294,6 +343,16 @@ def main(argv=None):
     g.add_argument("--semente", type=int)
     sub.add_parser("info", help="tamanho, origem dos dados e medidas do modelo")
     a = ap.parse_args(argv)
+    if a.cmd == "caca":
+        return caca(Conhecimento(), a)
+    if a.cmd == "iocs":
+        achados = iocs(ler_fonte(a.fonte))
+        if a.json:
+            print(json.dumps(achados, ensure_ascii=False, indent=1))
+        else:
+            for k, v in achados.items():
+                print(f"{k} ({len(v)})"); [print(f"  {x}") for x in v]
+        return 0
     b = Boitata()
 
     if a.cmd == "classificar":
@@ -305,6 +364,29 @@ def main(argv=None):
             for t, r in zip(textos, res):
                 aviso = "  (fora do domínio: o texto não parece CTI, desconfie)" if r["fora"] else ""
                 print(f"> {t[:160]}  · surpresa {r['surpresa']:.2f}{aviso}"); mostrar(r["top"])
+    elif a.cmd == "relatorio" and (a.formato != "texto" or a.dettect):
+        texto = ler_fonte(a.fonte)
+        base = Conhecimento()
+        rel = montar(b, base, texto, a.fonte[:120], a.limiar, a.siem, a.regras, dominio=not a.todas)
+        if a.navigator:
+            Path(a.navigator).write_text(json.dumps(navigator(rel["tecnicas"], f"Boitatá · {a.fonte[:80]}"), ensure_ascii=False, indent=1), encoding="utf-8")
+        anexos = []
+        if a.dettect:
+            nome = f"Boitatá · {a.fonte[:80]}"
+            for sufixo, conteudo in (("tecnicas", dettect_tecnicas([(s["tecnica"], s["nome"]) for s in rel["tecnicas"]], nome)),
+                                     ("fontes", dettect_fontes(rel["componentes"], nome))):
+                arq = f"{a.dettect}-{sufixo}.yaml"; Path(arq).write_text(conteudo, encoding="utf-8"); anexos.append(arq)
+        if a.formato == "completo":
+            saida = json.dumps(rel, ensure_ascii=False, indent=1)
+        else:
+            md = markdown(rel, a.navigator, anexos)
+            saida = html_relatorio(md, f"Boitatá · {a.fonte[:80]}") if a.formato == "html" else md
+        if a.saida:
+            Path(a.saida).write_text(saida, encoding="utf-8")
+            print(f"{a.saida}: {len(rel['tecnicas'])} técnicas, {rel['frases']} frases"
+                  + (f" · DeTT&CT: {', '.join(anexos)}" if anexos else ""), file=sys.stderr)
+        else:
+            print(saida)
     elif a.cmd == "relatorio":
         res = mapear(b, ler_fonte(a.fonte), a.limiar, dominio=not a.todas)
         if a.navigator:

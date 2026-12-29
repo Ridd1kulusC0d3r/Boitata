@@ -49,6 +49,60 @@ python boitata.py relatorio analise.txt --navigator camada.json
 Abra https://mitre-attack.github.io/attack-navigator/ → *Open Existing Layer* → *Upload from local*. A nota de cada técnica é o
 número de frases que apontaram para ela, e o comentário traz as frases de evidência.
 
+### Relatório completo: hunting, detecção, defesa e resposta
+
+```bash
+python boitata.py relatorio analise.txt --formato md   --saida relatorio.md
+python boitata.py relatorio analise.txt --formato html --saida relatorio.html --siem splunk wazuh --regras 3
+python boitata.py relatorio analise.txt --formato completo > relatorio.json      # tudo em JSON, para automação
+```
+
+O relatório traz, nesta ordem: sumário; cadeia de ataque por tática; indicadores (com o mapeamento CVE → técnica do CISA KEV);
+e, para cada técnica, as frases de evidência, a descrição, **queries de hunting** para os SIEMs escolhidos (com nível, status,
+falsos positivos e link da regra Sigma original), as estratégias de detecção do ATT&CK com seus analíticos e fontes de log, a
+telemetria necessária, mitigações, D3FEND, regras ASR, ações de resposta RE&CT e controles mapeados pelo CTID.
+
+| `--siem` | Linguagem | Observação |
+|---|---|---|
+| `splunk` | SPL | pipeline Windows do pySigma (Sysmon/Security); outras fontes com campos genéricos |
+| `elastic` | Lucene | ECS para Windows; serve também no OpenSearch |
+| `kql` | KQL | Microsoft Defender XDR advanced hunting (`DeviceProcessEvents` etc.) |
+| `sentinel` | KQL | Microsoft Sentinel: ASIM ou, se não der, tabelas do Azure Monitor |
+| `wazuh` | Lucene | campos do decoder `eventchannel` (`data.win.eventdata.*`, `data.win.system.*`); no Wazuh Dashboard, troque DQL por Lucene. Mapeamento aproximado: confira no seu índice `wazuh-alerts-*` |
+
+Técnicas citadas pelo ID no texto (`T1059.001`) ou ligadas a um CVE do KEV entram no relatório marcadas com essa origem.
+
+### Arquivos do DeTT&CT
+
+```bash
+python boitata.py relatorio analise.txt --dettect caso      # grava caso-tecnicas.yaml e caso-fontes.yaml
+```
+
+- `caso-tecnicas.yaml` (`technique-administration` 1.2): as técnicas do caso, com pontuação de detecção `-1` e de visibilidade `0`
+  para você preencher.
+- `caso-fontes.yaml` (`data-source-administration` 1.1): os componentes de dados que essas técnicas pedem, ainda não registrados.
+
+Abra no [DeTT&CT Editor](https://rabobank-cdc.github.io/dettect-editor/) ou use `python dettect.py ds -fd caso-fontes.yaml` no DeTT&CT.
+
+## Hunting por técnica
+
+Sem texto nem modelo: consulta o pacote direto pelo ID.
+
+```bash
+python boitata.py caca T1003                       # todos os SIEMs, 3 regras cada
+python boitata.py caca T1059.001 T1547 --siem kql -n 5
+python boitata.py caca T1021 --json | jq '.[0].regras.splunk[].query'
+```
+
+## Indicadores
+
+```bash
+python boitata.py iocs analise.txt                 # IPs, domínios, URLs, hashes, e-mails, CVEs, IDs ATT&CK
+python boitata.py iocs - --json < post.html
+```
+
+Desfaz ofuscação comum (`hxxp`, `[.]`, `(dot)`, `[at]`), ignora IPs privados e nomes de arquivo com cara de domínio (`cmd.exe`).
+
 ## Marcar itens de feeds RSS/Atom
 
 ```bash
@@ -58,6 +112,12 @@ python boitata.py feeds minhas_fontes.txt --limit 5
 
 Para cada item: título, link e as técnicas acima do limiar (título + resumo do feed). Itens fora do assunto tendem a sair
 como *sem técnica acima do limiar*.
+
+## Leitura do texto
+
+Relatórios chegam colados de PDF, com linhas partidas no meio da frase, listas e abreviações. A leitura junta a linha com a
+seguinte quando a frase claramente continua, trata cada item de lista como frase, não corta em `e.g.`/`i.e.`/`Fig.` e divide
+frases longas demais para o contexto de 128 fichas. A página usa a mesma regra.
 
 ## Gerar texto
 

@@ -24,5 +24,22 @@ ATT&CK® é marca registrada da The MITRE Corporation. Este projeto não é afil
 O arquivo STIX não é redistribuído: `treino/corpus.py` baixa na hora. `modelo/modelo.json` guarda a URL, o SHA-256 da
 versão usada e os nomes e táticas das técnicas que o modelo conhece. Os pesos foram aprendidos dessas descrições.
 
+## Pacote de conhecimento (`modelo/conhecimento.json.gz`)
+Montado por `ferramentas/montar_conhecimento.py`; o campo `fontes` do pacote guarda o arquivo e o SHA-256 de cada origem.
+
+| Fonte | Licença | O que entra |
+|---|---|---|
+| [SigmaHQ](https://github.com/SigmaHQ/sigma) | [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License) | título, ID, nível, status, autor, falsos positivos, link para a regra original e a regra **convertida** (SPL, Lucene, KQL, Wazuh) com [pySigma](https://github.com/SigmaHQ/pySigma) (LGPL-2.1, usado só na montagem; não é redistribuído). A DRL pede atribuição: cada query carrega autor e link para a regra de origem. |
+| MITRE ATT&CK® | termos de uso da MITRE | descrições, mitigações, estratégias de detecção e analíticos, componentes de dados |
+| [MITRE D3FEND™](https://d3fend.mitre.org/) | termos de uso da MITRE | contramedidas por técnica (via Curupira) |
+| [RE&CT](https://github.com/atc-project/atc-react) | Apache-2.0 | ações de resposta por técnica (via Curupira) |
+| Regras ASR do Microsoft Defender | documentação pública da Microsoft | nomes das regras ligadas a cada técnica (via Curupira) |
+| [Curupira / APTIntelligenceHub](https://github.com/Ridd1kulusC0d3r/feeds) | MIT, mesmo autor | a junção D3FEND, RE&CT, ASR e fontes de log por técnica |
+| [CTID Mappings Explorer](https://github.com/center-for-threat-informed-defense/mappings-explorer) | Apache-2.0 © The MITRE Corporation | capacidades de AWS, Azure, GCP, M365, NIST 800-53, CIS, VERIS e CISA KEV mapeadas para técnicas |
+| [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | domínio público (governo dos EUA), via CTID | CVE → técnica |
+
+**DeTT&CT** (Rabobank, GPL-3.0): o Boitatá só *escreve arquivos* nos formatos `technique-administration` (v1.2) e
+`data-source-administration` (v1.1), conferidos contra os exemplos públicos do projeto. Nenhum código do DeTT&CT foi copiado.
+
 ## Lista de feeds
 `feeds/osint.txt` vem do catálogo FEEDS (Ridd1kulusC0d3r). Os conteúdos dos feeds pertencem aos seus autores.
