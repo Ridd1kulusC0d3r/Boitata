@@ -88,6 +88,12 @@ cheio de nomes próprios e números. O texto gerado é fraco e repete palavras. 
 
 NumPy e JavaScript reproduzem as notas do JAX com diferença máxima de ~1e-5 (conferido em `testes/`).
 
+## O que não é do modelo
+
+Queries de hunting, regras, D3FEND, RE&CT, CTID e DeTT&CT **não** saem da rede: são consultas por ID a
+`modelo/conhecimento.json.gz` ([CONHECIMENTO.md](CONHECIMENTO.md)). Se o modelo erra a técnica, o relatório traz as queries da
+técnica errada. Por isso cada técnica vem com as frases de evidência e a confiança.
+
 ## Limitações e riscos
 - **Erra cerca de 3 em cada 10 frases** no top-1. Use o top-3 e as evidências.
 - Uma frase com duas técnicas divide a probabilidade; o mapeamento de relatório considera até 3 técnicas por frase acima do limiar.

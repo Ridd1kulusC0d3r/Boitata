@@ -37,13 +37,18 @@
   #gerado b { color:var(--brasa); font-weight:400; }
   footer { margin-top:40px; color:var(--apagado); font-size:13px; }
   a { color:var(--brasa); }
+  select { background:#161a21; color:var(--tinta); border:1px solid var(--linha); border-radius:6px; padding:7px; }
+  pre { background:#0b0d11; border:1px solid var(--linha); border-radius:6px; padding:8px; font:12px/1.5 ui-monospace, monospace; white-space:pre-wrap; word-break:break-all; margin:4px 0 8px; position:relative; padding-top:28px; }
+  pre button { position:absolute; top:4px; right:4px; padding:2px 8px; font-size:11px; }
+  .q { font-size:13px; color:var(--apagado); margin-top:8px; } .q a { font-size:13px; }
+  .chip { display:inline-block; border:1px solid var(--linha); border-radius:10px; padding:0 8px; margin:2px 4px 0 0; font-size:12px; color:var(--apagado); }
 </style>
 </head>
 <body>
 <main>
   <header style="display:flex;gap:16px;align-items:center;margin-bottom:8px"><img src="assets/logo.svg" alt="" width="56" height="56">
   <h1><span>Boitatá</span> · ATT&amp;CK em 2 MB</h1></header>
-  <p class="sub">Um GPT de 2 milhões de parâmetros, treinado do zero no MITRE ATT&amp;CK. Cole um trecho de relatório (em inglês): ele lê frase a frase e aponta a técnica. Tudo roda neste navegador; o texto não sai daqui.</p>
+  <p class="sub">Um GPT de 2 milhões de parâmetros, treinado do zero no MITRE ATT&amp;CK. Cole um trecho de relatório (em inglês): ele lê frase a frase e aponta a técnica. Para cada técnica, mostra queries de hunting (regras SigmaHQ convertidas), contramedidas D3FEND, ações de resposta RE&amp;CT e a telemetria necessária. Tudo roda neste navegador; o texto não sai daqui.</p>
 
   <textarea id="texto" spellcheck="false">The attackers sent spearphishing emails with a malicious Word attachment. Once opened, a macro launched PowerShell to download a second-stage payload from a remote server.
 The implant created a scheduled task to maintain persistence and used Mimikatz to dump credentials from LSASS memory.
@@ -51,7 +56,10 @@ Collected documents were compressed with RAR and exfiltrated over the existing H
   <div class="barra">
     <button id="mapear" disabled>Mapear</button>
     <label>confiança mínima <input id="limiar" type="range" min="0.1" max="0.9" step="0.05" value="0.35"> <span id="vl">35%</span></label>
+    <label>SIEM <select id="siem"><option value="splunk">Splunk (SPL)</option><option value="elastic">Elastic / OpenSearch (Lucene)</option>
+      <option value="kql">Defender XDR (KQL)</option><option value="sentinel">Sentinel (KQL)</option><option value="wazuh">Wazuh (Lucene)</option></select></label>
     <button id="layer" class="leve" disabled>Baixar camada do Navigator</button>
+    <button id="md" class="leve" disabled>Baixar relatório (.md)</button>
     <span id="estado">carregando o modelo…</span>
   </div>
   <p id="resumo" class="sub"></p>
@@ -62,13 +70,68 @@ Collected documents were compressed with RAR and exfiltrated over the existing H
     <button id="gerar" class="leve" disabled>Gerar</button></div>
   <div id="gerado"></div>
 
-  <footer>Sem garantia: é um modelo minúsculo, que erra. Use como triagem e confira as evidências. Dados: MITRE ATT&amp;CK® (termos de uso da MITRE). Arquitetura e código-base: <a href="https://github.com/mandelli05/machadinho">Machadinho</a>, MIT. · <a href="https://github.com/Ridd1kulusC0d3r/Boitata">código</a></footer>
+  <footer>Sem garantia: é um modelo minúsculo, que erra. Use como triagem e confira as evidências. Dados: MITRE ATT&amp;CK® e D3FEND™ (termos de uso da MITRE), regras <a href="https://github.com/SigmaHQ/sigma">SigmaHQ</a> (DRL 1.1), RE&amp;CT (Apache-2.0), MITRE CTID Mappings Explorer (Apache-2.0). Arquitetura e código-base: <a href="https://github.com/mandelli05/machadinho">Machadinho</a>, MIT. · <a href="https://github.com/Ridd1kulusC0d3r/Boitata">código</a></footer>
 </main>
 <script type="module">
 import { carregar, classificar, chances, sortear } from './js/modelo.js';
 const $ = (s) => document.querySelector(s);
-let M, ultimo = [];
-const frases = (t) => t.replace(/[ \t]+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])|\n+/).map((s) => s.trim()).filter((s) => s.length >= 25);
+let M, K = null, ultimo = [];
+// mesma leitura de relatorio.py: junta linhas partidas (texto de PDF), separa itens de lista, respeita abreviações
+const MARCA = /^\s*(?:[-*•▪◦‣–]|\d{1,2}[.)]|\(?[a-z]\))\s+/;
+function frases(texto) {
+  const blocos = []; let atual = '';
+  for (const linha of texto.replace(/\r/g, '').split('\n')) {
+    const l = linha.trim();
+    if (!l) { if (atual) blocos.push(atual); atual = ''; continue; }
+    if (MARCA.test(l)) { if (atual) blocos.push(atual); atual = l.replace(MARCA, ''); continue; }
+    if (atual && atual.endsWith('-') && /^[a-z]/.test(l)) atual = atual.slice(0, -1) + l;
+    else if (atual && !/[.!?:;)\]"'”]$/.test(atual) && (/^[a-z0-9]/.test(l) || atual.length > 60)) atual += ' ' + l;
+    else { if (atual) blocos.push(atual); atual = l; }
+  }
+  if (atual) blocos.push(atual);
+  const ab = /\b(e\.g|i\.e|etc|vs|Fig|fig|No|Inc|Ltd|Corp|Co|Mr|Ms|Dr|al|approx|U\.S)\./g;
+  return blocos.flatMap((b) => b.replace(/[ \t]+/g, ' ').replace(ab, '$1\u0000').split(/(?<=[.!?])\s+(?=[A-Z0-9"'(“])/)
+    .map((p) => p.replace(/\u0000/g, '.').trim())).filter((s) => s.length >= 25);
+}
+async function pacote() {
+  const r = await fetch('./modelo/conhecimento.json.gz'); if (!r.ok) throw new Error('pacote ' + r.status);
+  const bruto = new Uint8Array(await r.arrayBuffer());
+  const txt = bruto[0] === 0x1f && bruto[1] === 0x8b
+    ? await new Response(new Blob([bruto]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+    : new TextDecoder().decode(bruto);  // servidor que já descomprimiu
+  return JSON.parse(txt);
+}
+const regras = (t, siem, n = 2) => (K?.tecnicas[t]?.regras || []).map((i) => K.regras[i]).filter((r) => r.q[siem]).slice(0, n);
+function defesa(t) {
+  const k = K?.tecnicas[t]; if (!k) return '';
+  const siem = $('#siem').value, rs = regras(t, siem);
+  const qs = rs.map((r) => `<div class="q"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> · ${esc(r.nivel)}${r.campos_genericos ? ' · campos genéricos do Sigma' : ''}</div>
+    <pre><button class="leve copiar">copiar</button>${esc(r.q[siem])}</pre>`).join('') || '<div class="q">Nenhuma regra Sigma convertida para este SIEM: veja a telemetria e o D3FEND.</div>';
+  const chips = (l) => l.map((x) => `<span class="chip">${esc(x)}</span>`).join('');
+  return `<details><summary>hunting · ${rs.length} regra(s)</summary>${qs}</details>
+    <details><summary>detecção, defesa e resposta</summary>
+    <div class="q">Telemetria</div>${chips(k.componentes)}
+    <div class="q">D3FEND</div>${chips(k.d3fend.slice(0, 12).map((d) => `${d.id} ${d.nome} · ${d.tatica}`))}
+    <div class="q">RE&amp;CT</div>${chips(k.react.slice(0, 12).map((x) => `${x.id} ${x.nome}`))}
+    ${k.mitigacoes.length ? `<div class="q">Mitigações</div>${chips(k.mitigacoes.map(([m, n]) => `${m} ${n}`))}` : ''}</details>`;
+}
+function relatorioMd() {
+  const siem = $('#siem').value, nome = $('#siem').selectedOptions[0].text, lang = { splunk: 'spl', kql: 'kql', sentinel: 'kql' }[siem] || 'lucene';
+  const L = [`# Relatório Boitatá`, '', `> ${$('#resumo').textContent}. Classificação automática para triagem: confira as evidências.`, ''];
+  for (const a of ultimo) {
+    const k = K?.tecnicas[a.t] || {}, d = M.info.tecnicas[a.t];
+    L.push(`## ${a.t} · ${d.nome}`, '', `Táticas: ${d.taticas.join(', ')} · ${a.frases.length} frase(s), máx ${pct(a.max)}`, '');
+    for (const [f, p] of a.frases.slice(0, 3)) L.push(`> ${f} *(${pct(p)})*`);
+    L.push('', `### Hunting · ${nome}`, '');
+    for (const r of regras(a.t, siem)) L.push(`[${r.titulo}](${r.url}) · ${r.nivel}`, '', '```' + lang, r.q[siem], '```', '');
+    if (k.componentes?.length) L.push(`Telemetria: ${k.componentes.join(', ')}`, '');
+    if (k.d3fend?.length) L.push(`D3FEND: ${k.d3fend.map((x) => `${x.id} ${x.nome} (${x.tatica})`).join(', ')}`, '');
+    if (k.react?.length) L.push(`RE&CT: ${k.react.map((x) => `${x.id} ${x.nome}`).join(', ')}`, '');
+  }
+  L.push('---', 'Regras: SigmaHQ (DRL 1.1). Dados: MITRE ATT&CK®, D3FEND™, RE&CT, CTID.');
+  const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'boitata-relatorio.md' }).click(); URL.revokeObjectURL(url);
+}
 const pct = (x) => (x * 100).toFixed(0) + '%';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -88,9 +151,9 @@ function mapear() {
   $('#resumo').textContent = `${todas.length} frases · ${fora} fora do domínio (não parecem CTI) · ${achados.size} técnicas`;
   ultimo = [...achados.values()].sort((a, b) => b.frases.length - a.frases.length || b.max - a.max);
   $('#res tbody').innerHTML = ultimo.map((a) => { const d = M.info.tecnicas[a.t]; return `<tr><td><span class="id">${a.t}</span> ${esc(d.nome)}<div class="tat">${d.taticas.join(' · ')}</div>
-    <details><summary>evidências</summary>${a.frases.map(([f, p]) => `<div class="ev">${pct(p)} · “${esc(f)}”</div>`).join('')}</details></td>
+    <details><summary>evidências</summary>${a.frases.map(([f, p]) => `<div class="ev">${pct(p)} · “${esc(f)}”</div>`).join('')}</details>${defesa(a.t)}</td>
     <td>${a.frases.length}</td><td><span class="med" style="width:${a.max * 80}px"></span>${pct(a.max)}</td></tr>`; }).join('') || '<tr><td colspan="3">Nenhuma frase passou da confiança mínima.</td></tr>';
-  $('#res').hidden = false; $('#layer').disabled = !ultimo.length;
+  $('#res').hidden = false; $('#layer').disabled = !ultimo.length; $('#md').disabled = !ultimo.length;
 }
 
 function layer() {
@@ -112,12 +175,15 @@ async function gerar() {
   }
 }
 
+$('#siem').onchange = () => { if (M) mapear(); };
+$('#res').onclick = (e) => { if (e.target.classList.contains('copiar')) { navigator.clipboard?.writeText(e.target.parentElement.textContent.replace(/^(copiar|copiado)/, '')); e.target.textContent = 'copiado'; } };
 $('#limiar').oninput = () => { $('#vl').textContent = pct(+$('#limiar').value); if (M) mapear(); };
+pacote().then((k) => { K = k; if (M) mapear(); }).catch((e) => console.warn('pacote de conhecimento indisponível', e));
 carregar('./modelo/', (l, t) => { $('#estado').textContent = `carregando o modelo… ${pct(l / t)}`; }).then((m) => {
   M = m; const v = m.info.validacao.int8;
   $('#estado').textContent = `${(m.info.bytes / 1e6).toFixed(1)} MB · ${m.info.classes.length} técnicas · acerto ${pct(v.top1)} em atores fora do treino`;
   for (const b of ['#mapear', '#gerar']) $(b).disabled = false;
-  $('#mapear').onclick = mapear; $('#gerar').onclick = gerar; $('#layer').onclick = layer; mapear();
+  $('#mapear').onclick = mapear; $('#gerar').onclick = gerar; $('#layer').onclick = layer; $('#md').onclick = relatorioMd; mapear();
 }).catch((e) => { $('#estado').textContent = 'erro ao carregar: ' + e.message + ' (abra por um servidor: python -m http.server)'; });
 </script>
 </body>

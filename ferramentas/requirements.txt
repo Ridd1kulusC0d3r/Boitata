@@ -1,0 +1,5 @@
+pySigma==0.11.23
+pySigma-backend-elasticsearch==1.1.6
+pySigma-backend-kusto==0.4.5
+pysigma-backend-splunk==1.1.3
+PyYAML==6.0.5

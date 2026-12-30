@@ -41,12 +41,19 @@ texto ─► BPE (1.024 fichas) ─► embeddings + posição (128)
 | `treino/treinar.py` | AdamW escrito à mão; a cada passo um lote de texto e um de frases rotuladas |
 | `treino/medir.py` | Linhas de base, acerto por tática, calibração da surpresa, amostras |
 | `treino/exportar.py` | Pesos → int8, `modelo.json`, notas de referência para os testes |
-| `boitata.py` | Inferência e CLI em NumPy: classificar, mapear relatório, camada do Navigator, feeds, gerar |
+| `boitata.py` | Inferência e CLI em NumPy: classificar, mapear relatório, camada do Navigator, feeds, gerar, caça, IOCs |
+| `relatorio.py` | Leitura de texto (PDF colado, listas, abreviações), IOCs, relatório completo em Markdown e HTML |
+| `conhecimento.py` | Consulta ao pacote de conhecimento por técnica; escrita dos arquivos do DeTT&CT |
+| `ferramentas/montar_conhecimento.py` | Monta `modelo/conhecimento.json.gz` a partir de ATT&CK, SigmaHQ (convertido com pySigma), Curupira e CTID |
 | `js/modelo.js` | A mesma conta em JavaScript puro, com cache de atenção |
 | `index.html` | A página: cola o texto, vê as técnicas, baixa a camada |
 | `testes/` | NumPy e JS contra o JAX, CLI, detector de domínio |
 
 ## Decisões e por quê
+
+**Modelo pequeno + conhecimento consultado.** Gerar uma query de Splunk ou uma lista de contramedidas com uma rede de 2 MB
+seria pedir alucinação. O modelo só faz o que mede bem (texto → técnica); o resto é consulta por ID a um pacote montado de
+fontes revisadas, com link para cada origem. Custa 1,2 MB a mais em vez de um modelo 50× maior. Ver [CONHECIMENTO.md](CONHECIMENTO.md).
 
 **Validação por ator, não por frase.** Um em cada dez grupos/softwares/campanhas (pelo hash do id STIX, estável entre
 versões) sai inteiro do treino — inclusive do corpus de texto. Separar por frase deixaria o modelo reconhecer o estilo de um

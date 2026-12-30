@@ -5,17 +5,21 @@
   <img src="https://img.shields.io/badge/modelo-2%2C1%20MB-e8590c" alt="modelo 2,1 MB">
   <img src="https://img.shields.io/badge/par%C3%A2metros-2M-ffb36b" alt="2M parâmetros">
   <img src="https://img.shields.io/badge/ATT%26CK-144%20t%C3%A9cnicas-9a968c" alt="144 técnicas">
+  <img src="https://img.shields.io/badge/hunting-Splunk%20%C2%B7%20Elastic%20%C2%B7%20KQL%20%C2%B7%20Wazuh-e8590c" alt="hunting">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-262a33" alt="MIT">
 </p>
 
 # Boitatá
 
 **Um GPT de 2 MB, escrito e treinado do zero no MITRE ATT&CK, que lê texto de inteligência de ameaças e aponta a técnica.**
+Para cada técnica, entrega queries de hunting prontas (Splunk, Elastic, Defender XDR, Sentinel, Wazuh), regras Sigma,
+contramedidas D3FEND, ações de resposta RE&CT, controles do CTID e a telemetria necessária no formato do DeTT&CT.
 Roda no navegador ou num terminal com NumPy, sem servidor, sem API e sem mandar seu texto para lugar nenhum.
 
 > **In English.** A 2M-parameter GPT trained from scratch on MITRE ATT&CK. Paste threat-intel text and it maps each sentence to
 > one of 144 ATT&CK techniques, abstains on text that doesn't look like CTI, and exports an ATT&CK Navigator layer. 2 MB of int8
-> weights; pure-JavaScript and NumPy inference.
+> weights; pure-JavaScript and NumPy inference. A 1.2 MB knowledge pack adds, per technique, SigmaHQ hunting queries converted
+> to SPL, Lucene, KQL and Wazuh, plus D3FEND, RE&CT, CTID and DeTT&CT outputs, in a full Markdown/HTML report.
 
 ```console
 $ python boitata.py classificar "APT29 used Mimikatz to dump credentials from LSASS memory."
@@ -32,6 +36,11 @@ $ python boitata.py classificar "APT29 used Mimikatz to dump credentials from LS
 | **Mapeia relatórios** | arquivo, HTML ou URL → técnicas com as frases de evidência |
 | **Exporta** | camada pronta para o [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) |
 | **Lê feeds** | marca itens RSS/Atom com técnicas (`feeds/osint.txt` incluso) |
+| **Relatório completo** | Markdown ou HTML: cadeia de ataque, evidências, IOCs, hunting por SIEM, detecção, defesa, resposta e telemetria |
+| **Hunting** | `caca T1059`: regras SigmaHQ convertidas para Splunk SPL, Elastic Lucene, Defender XDR KQL, Sentinel KQL e Wazuh |
+| **Defesa e resposta** | D3FEND, mitigações ATT&CK, regras ASR, RE&CT e controles mapeados pelo CTID (AWS, Azure, GCP, M365, NIST, CIS) |
+| **DeTT&CT** | gera `technique-administration` e `data-source-administration` para pontuar visibilidade e detecção |
+| **IOCs** | IPs, domínios, URLs, hashes, e-mails e CVEs, inclusive ofuscados (`hxxp`, `[.]`); CVE do KEV vira técnica |
 | **Sabe dizer “não sei”** | a parte geradora mede a *surpresa*; texto que não parece CTI é descartado em vez de ganhar rótulo forçado |
 
 **Boitatá Wazuh:** um irmão que lê os alertas do Wazuh (`wazuh-alerts-*`, só leitura) e junta eventos em incidentes ATT&CK por host: [wazuh/](wazuh/).
@@ -51,7 +60,14 @@ Ou a página, que roda inteira no navegador:
 python -m http.server 8000                     # e abra http://localhost:8000
 ```
 
-Guia completo: [docs/USO.md](docs/USO.md).
+Relatório completo, com hunting para o seu SIEM e arquivos do DeTT&CT:
+
+```bash
+python boitata.py relatorio analise.txt --formato html --saida relatorio.html --siem splunk wazuh --dettect caso
+python boitata.py caca T1003 T1059 --siem kql          # só as queries, sem o modelo
+```
+
+Guia completo: [docs/USO.md](docs/USO.md). Pacote de conhecimento: [docs/CONHECIMENTO.md](docs/CONHECIMENTO.md).
 
 ```console
 $ python boitata.py relatorio analise.txt
@@ -86,12 +102,18 @@ Tudo no [cartão do modelo](docs/MODELO.md).
 
 ## Como funciona
 
+O modelo aponta a técnica; tudo o que vem depois (queries, regras, contramedidas, resposta) sai de um **pacote de
+conhecimento** consultado pelo ID, montado de fontes abertas e revisadas. Assim nada disso é inventado por uma rede de 2 MB.
+
 Uma rede só, com duas saídas. O mesmo GPT minúsculo (4 camadas, 6 cabeças, largura 192, contexto 128, vocabulário BPE de 1.024)
 aprende a continuar texto de CTI. Por cima do que aprendeu, a média do estado final de todas as posições diz a técnica.
 
 | Arquivo | Papel |
 |---|---|
 | [`boitata.py`](boitata.py) | inferência e CLI em NumPy |
+| [`relatorio.py`](relatorio.py) · [`conhecimento.py`](conhecimento.py) | leitura de texto (PDF colado, listas), IOCs, relatório Markdown/HTML, consulta ao pacote, DeTT&CT |
+| [`modelo/conhecimento.json.gz`](modelo/) | pacote de conhecimento (1,2 MB): Sigma convertido, D3FEND, RE&CT, ASR, CTID, KEV |
+| [`ferramentas/montar_conhecimento.py`](ferramentas/montar_conhecimento.py) | remonta o pacote a partir das fontes (pySigma só aqui) |
 | [`js/modelo.js`](js/modelo.js) · [`index.html`](index.html) | a mesma conta em JavaScript puro e a página |
 | [`treino/`](treino/) | corpus, BPE, modelo em JAX, AdamW escrito à mão, medidas e exportação int8 |
 | [`testes/`](testes/) | NumPy e JS conferidos contra o JAX |
@@ -104,6 +126,8 @@ Detalhes: [arquitetura](docs/ARQUITETURA.md) · [treinar de novo](docs/TREINO.md
 - Lê **inglês**. Conhece só as 144 técnicas com exemplos suficientes, no nível pai (T1059, não T1059.001).
 - A geração de texto é fraca. Nesse ponto os trigramas vencem; ela ficou como curiosidade.
 - Não serve para atribuir autoria: foi treinado justamente para ignorar quem fez.
+- As queries são **ponto de partida**: as do Wazuh usam um mapeamento aproximado de campos (`data.win.eventdata.*`) e as regras
+  de Linux/nuvem saem com os nomes genéricos do Sigma. Teste no seu ambiente antes de virar alerta.
 
 ## Identidade
 
@@ -114,7 +138,10 @@ Boitatá é a serpente de fogo do folclore brasileiro que guarda as matas com ol
 
 Código MIT ([LICENSE](LICENSE)). Arquitetura, tokenizador e inferência em JS partem do
 [**Machadinho**](https://github.com/mandelli05/machadinho), de Matheus Mandelli (MIT). O que foi aproveitado está em [NOTICE.md](NOTICE.md).
-Dados: [MITRE ATT&CK®](https://attack.mitre.org/), sob os termos de uso da MITRE. ATT&CK® é marca registrada da The MITRE Corporation.
-Este projeto não é afiliado à MITRE.
+Dados: [MITRE ATT&CK®](https://attack.mitre.org/) e [D3FEND™](https://d3fend.mitre.org/) (termos de uso da MITRE),
+regras [SigmaHQ](https://github.com/SigmaHQ/sigma) (Detection Rule License 1.1), [RE&CT](https://github.com/atc-project/atc-react) (Apache-2.0),
+[CTID Mappings Explorer](https://github.com/center-for-threat-informed-defense/mappings-explorer) (Apache-2.0) e CISA KEV.
+Formato de arquivo do [DeTT&CT](https://github.com/rabobank-cdc/DeTTECT) (nenhum código dele foi copiado).
+ATT&CK® e D3FEND™ são marcas da The MITRE Corporation. Este projeto não é afiliado à MITRE.
 
 [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Mudanças](CHANGELOG.md)

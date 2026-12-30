@@ -22,6 +22,11 @@ jobs:
       - run: python -m unittest discover -s testes -v
       - run: node testes/testes.mjs
       - run: python boitata.py classificar "APT29 used Mimikatz to dump credentials from LSASS memory."
+      - run: python boitata.py caca T1003 --siem splunk wazuh -n 1
+      - run: |
+          printf 'The attackers sent spearphishing emails with a malicious attachment.\nThe implant dumped LSASS memory with procdump.\n' > caso.txt
+          python boitata.py relatorio caso.txt --formato html --saida relatorio.html --dettect caso
+          test -s relatorio.html && test -s caso-tecnicas.yaml && test -s caso-fontes.yaml
   wazuh:
     runs-on: ubuntu-latest
     steps:
