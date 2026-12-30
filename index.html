@@ -41,6 +41,11 @@
   pre { background:#0b0d11; border:1px solid var(--linha); border-radius:6px; padding:8px; font:12px/1.5 ui-monospace, monospace; white-space:pre-wrap; word-break:break-all; margin:4px 0 8px; position:relative; padding-top:28px; }
   pre button { position:absolute; top:4px; right:4px; padding:2px 8px; font-size:11px; }
   .q { font-size:13px; color:var(--apagado); margin-top:8px; } .q a { font-size:13px; }
+  .aviso { background:#161a21; border:1px solid var(--fogo); border-radius:8px; padding:12px 16px; margin:0 0 16px; }
+  .revisar { margin-top:16px; border:1px solid var(--linha); border-radius:8px; padding:10px 14px; }
+  .revisar summary { color:var(--brasa); font-size:14px; } .revisar li { margin:8px 0; font-size:14px; } .revisar ul { padding-left:18px; margin:8px 0; }
+  .exemplos { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 10px; color:var(--apagado); font-size:14px; }
+  .exemplos button { padding:5px 10px; font-size:13px; }
   .chip { display:inline-block; border:1px solid var(--linha); border-radius:10px; padding:0 8px; margin:2px 4px 0 0; font-size:12px; color:var(--apagado); }
 </style>
 </head>
@@ -50,7 +55,18 @@
   <h1><span>Boitatá</span> · ATT&amp;CK em 2 MB</h1></header>
   <p class="sub">Um GPT de 2 milhões de parâmetros, treinado do zero no MITRE ATT&amp;CK. Cole um trecho de relatório (em inglês): ele lê frase a frase e aponta a técnica. Para cada técnica, mostra queries de hunting (regras SigmaHQ convertidas), contramedidas D3FEND, ações de resposta RE&amp;CT e a telemetria necessária. Tudo roda neste navegador; o texto não sai daqui.</p>
 
-  <textarea id="texto" spellcheck="false">The attackers sent spearphishing emails with a malicious Word attachment. Once opened, a macro launched PowerShell to download a second-stage payload from a remote server.
+  <div id="local" class="aviso" hidden><b>Esta página precisa de um servidor local.</b> Aberto com dois cliques, o navegador bloqueia o modelo.
+    Rode <code>python abrir.py</code> na pasta do projeto (ou dê dois cliques em <code>abrir.bat</code> no Windows, <code>abrir.command</code> no macOS), ou use a
+    <a href="https://ridd1kulusc0d3r.github.io/Boitata/">versão online</a>.</div>
+  <script>if (location.protocol === 'file:') document.getElementById('local').hidden = false;</script>
+
+  <div class="exemplos">Experimente:
+    <button class="leve" data-exemplo="1-phishing.txt">phishing</button>
+    <button class="leve" data-exemplo="2-ransomware.txt">ransomware</button>
+    <button class="leve" data-exemplo="3-fora-do-assunto.txt">fora do assunto</button>
+    <a href="docs/guia.html">Como usar</a></div>
+
+  <textarea id="texto" aria-label="Texto do relatório, em inglês" spellcheck="false">The attackers sent spearphishing emails with a malicious Word attachment. Once opened, a macro launched PowerShell to download a second-stage payload from a remote server.
 The implant created a scheduled task to maintain persistence and used Mimikatz to dump credentials from LSASS memory.
 Collected documents were compressed with RAR and exfiltrated over the existing HTTPS command and control channel.</textarea>
   <div class="barra">
@@ -64,6 +80,7 @@ Collected documents were compressed with RAR and exfiltrated over the existing H
   </div>
   <p id="resumo" class="sub"></p>
   <table id="res" hidden><thead><tr><th>Técnica</th><th>Frases</th><th>Confiança máx.</th></tr></thead><tbody></tbody></table>
+  <details id="revisar" class="revisar" hidden><summary></summary><p class="q">O modelo não deu técnica a estas frases. O palpite aparece só para você conferir: ele não entra na tabela nem na camada do Navigator.</p><ul></ul></details>
 
   <h2>Continuar uma frase</h2>
   <div class="barra"><input id="comeco" value="APT29 has used" style="flex:1;min-width:200px;background:#161a21;color:var(--tinta);border:1px solid var(--linha);border-radius:6px;padding:8px">
@@ -75,7 +92,7 @@ Collected documents were compressed with RAR and exfiltrated over the existing H
 <script type="module">
 import { carregar, classificar, chances, sortear } from './js/modelo.js';
 const $ = (s) => document.querySelector(s);
-let M, K = null, ultimo = [];
+let M, K = null, ultimo = [], semTecnica = [];
 // mesma leitura de relatorio.py: junta linhas partidas (texto de PDF), separa itens de lista, respeita abreviações
 const MARCA = /^\s*(?:[-*•▪◦‣–]|\d{1,2}[.)]|\(?[a-z]\))\s+/;
 function frases(texto) {
@@ -128,6 +145,11 @@ function relatorioMd() {
     if (k.d3fend?.length) L.push(`D3FEND: ${k.d3fend.map((x) => `${x.id} ${x.nome} (${x.tatica})`).join(', ')}`, '');
     if (k.react?.length) L.push(`RE&CT: ${k.react.map((x) => `${x.id} ${x.nome}`).join(', ')}`, '');
   }
+  if (semTecnica.length) {
+    L.push('## Frases sem técnica (conferir à mão)', '');
+    for (const x of semTecnica) L.push(`- ${x.f} *(${x.motivo}; palpite ${x.t} ${M.info.tecnicas[x.t].nome}, ${pct(x.p)})*`);
+    L.push('');
+  }
   L.push('---', 'Regras: SigmaHQ (DRL 1.1). Dados: MITRE ATT&CK®, D3FEND™, RE&CT, CTID.');
   const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
   Object.assign(document.createElement('a'), { href: url, download: 'boitata-relatorio.md' }).click(); URL.revokeObjectURL(url);
@@ -137,11 +159,13 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 
 function mapear() {
   const limiar = +$('#limiar').value, achados = new Map(), todas = frases($('#texto').value);
-  let fora = 0;
+  let fora = 0; semTecnica = [];
   for (const f of todas) {
     const r = classificar(M.modelo, M.tok.codificar(f));
-    if (r.surpresa > M.info.surpresa_limite) { fora++; continue; }  // não parece CTI: melhor não rotular
     const p = chances(r.notas), ordem = Array.from(p.keys()).sort((a, b) => p[b] - p[a]).slice(0, 3);
+    const palpite = { f, t: M.info.classes[ordem[0]], p: p[ordem[0]] };
+    if (r.surpresa > M.info.surpresa_limite) { fora++; semTecnica.push({ ...palpite, motivo: 'fora do domínio' }); continue; }  // não parece CTI: melhor não rotular
+    if (p[ordem[0]] < limiar) semTecnica.push({ ...palpite, motivo: 'abaixo da confiança mínima' });
     for (const m of ordem) {
       if (p[m] < limiar) continue;
       const t = M.info.classes[m], a = achados.get(t) || { t, frases: [], max: 0 };
@@ -153,6 +177,9 @@ function mapear() {
   $('#res tbody').innerHTML = ultimo.map((a) => { const d = M.info.tecnicas[a.t]; return `<tr><td><span class="id">${a.t}</span> ${esc(d.nome)}<div class="tat">${d.taticas.join(' · ')}</div>
     <details><summary>evidências</summary>${a.frases.map(([f, p]) => `<div class="ev">${pct(p)} · “${esc(f)}”</div>`).join('')}</details>${defesa(a.t)}</td>
     <td>${a.frases.length}</td><td><span class="med" style="width:${a.max * 80}px"></span>${pct(a.max)}</td></tr>`; }).join('') || '<tr><td colspan="3">Nenhuma frase passou da confiança mínima.</td></tr>';
+  $('#revisar').hidden = !semTecnica.length;
+  $('#revisar summary').textContent = `${semTecnica.length} frase(s) sem técnica: vale conferir`;
+  $('#revisar ul').innerHTML = semTecnica.map((x) => `<li>“${esc(x.f)}”<div class="tat">${x.motivo} · palpite: <span class="id">${x.t}</span> ${esc(M.info.tecnicas[x.t].nome)} (${pct(x.p)})</div></li>`).join('');
   $('#res').hidden = false; $('#layer').disabled = !ultimo.length; $('#md').disabled = !ultimo.length;
 }
 
@@ -175,6 +202,12 @@ async function gerar() {
   }
 }
 
+for (const b of document.querySelectorAll('[data-exemplo]')) b.onclick = async () => {
+  try {
+    const r = await fetch('./exemplos/' + b.dataset.exemplo); if (!r.ok) throw new Error(r.status);
+    $('#texto').value = (await r.text()).trim(); if (M) mapear();
+  } catch (e) { $('#resumo').textContent = 'não consegui abrir o exemplo: ' + e.message; }
+};
 $('#siem').onchange = () => { if (M) mapear(); };
 $('#res').onclick = (e) => { if (e.target.classList.contains('copiar')) { navigator.clipboard?.writeText(e.target.parentElement.textContent.replace(/^(copiar|copiado)/, '')); e.target.textContent = 'copiado'; } };
 $('#limiar').oninput = () => { $('#vl').textContent = pct(+$('#limiar').value); if (M) mapear(); };
@@ -184,7 +217,7 @@ carregar('./modelo/', (l, t) => { $('#estado').textContent = `carregando o model
   $('#estado').textContent = `${(m.info.bytes / 1e6).toFixed(1)} MB · ${m.info.classes.length} técnicas · acerto ${pct(v.top1)} em atores fora do treino`;
   for (const b of ['#mapear', '#gerar']) $(b).disabled = false;
   $('#mapear').onclick = mapear; $('#gerar').onclick = gerar; $('#layer').onclick = layer; $('#md').onclick = relatorioMd; mapear();
-}).catch((e) => { $('#estado').textContent = 'erro ao carregar: ' + e.message + ' (abra por um servidor: python -m http.server)'; });
+}).catch((e) => { $('#estado').textContent = 'erro ao carregar: ' + e.message + ' (abra por um servidor: python abrir.py)'; });
 </script>
 </body>
 </html>

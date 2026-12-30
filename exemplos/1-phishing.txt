@@ -1,0 +1,6 @@
+The attackers sent spearphishing emails with a malicious Word attachment.
+Once opened, a macro launched PowerShell to download a second-stage payload from a remote server.
+The implant created a scheduled task to maintain persistence.
+The operators used Mimikatz to dump credentials from LSASS memory.
+Collected documents were compressed with RAR before exfiltration.
+Stolen files were exfiltrated over the existing HTTPS command and control channel.

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como usar e testar o Boitatá</title>
+<meta name="description" content="Guia ilustrado do Boitatá: abrir, usar, conferir o resultado e testar.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--fundo:#0f1115;--sup:#161a21;--tinta:#e8e6e1;--ap:#aaa69c;--fogo:#e8590c;--brasa:#ffb36b;--linha:#262a33}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--fundo);color:var(--tinta);font:17px/1.6 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 20px 80px}h1{font-size:34px;line-height:1.15;margin:0 0 8px;font-weight:800}h1 span{color:var(--fogo)}
+h2{font-size:24px;margin:56px 0 12px}h3{font-size:18px;margin:28px 0 6px}a{color:var(--brasa)}p{margin:0 0 14px}
+code,pre{font-family:ui-monospace,monospace;font-size:.88em}code{color:var(--brasa);overflow-wrap:anywhere}pre code{overflow-wrap:normal}pre{background:#0b0d11;border:1px solid var(--linha);border-radius:8px;padding:12px 14px;overflow-x:auto}pre code{color:inherit}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-block:1px solid var(--linha);margin:24px 0;font-size:15px}
+img{max-width:100%;height:auto;border:1px solid var(--linha);border-radius:8px;display:block}figure{margin:18px 0}figcaption{color:var(--ap);font-size:14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--linha)}th{color:var(--ap);font-weight:500}.rol{overflow-x:auto}
+.botao{display:inline-block;background:var(--fogo);color:#fff;text-decoration:none;font-weight:700;border-radius:8px;padding:11px 18px;margin:4px 0 14px}
+.n{display:inline-block;width:24px;height:24px;border-radius:50%;background:#fff3c4;color:#0f1115;font:700 13px/24px system-ui;text-align:center}
+details{background:var(--sup);border:1px solid var(--linha);border-radius:8px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;color:var(--brasa)}details>*:last-child{margin-bottom:4px}
+.abas{margin:14px 0}.abas input{position:absolute;opacity:0}.abas label{display:inline-block;padding:8px 16px;border:1px solid var(--linha);border-radius:8px;cursor:pointer;margin:0 6px 10px 0}
+.abas input:checked+label{background:var(--fogo);color:#fff;border-color:var(--fogo)}.abas input:focus-visible+label{outline:2px solid var(--brasa);outline-offset:2px}.aba{display:none}
+#so1:checked~.a1,#so2:checked~.a2,#so3:checked~.a3{display:block}
+ol li,ul li{margin:6px 0}svg text{font-family:system-ui,sans-serif}.nota{color:var(--ap);font-size:15px}
+</style></head><body><main>
+<h1><span>Boitatá</span>: como usar e testar</h1>
+<p>Você cola um trecho de relatório de ameaça em inglês. Ele aponta a técnica MITRE ATT&amp;CK de cada frase e entrega queries de hunting para o seu SIEM.</p>
+<nav aria-label="Seções"><a href="#ja">Usar agora</a><a href="#tela">A tela</a><a href="#exercicio">Exercício de 5 minutos</a><a href="#ler">Ler o resultado</a><a href="#instalar">Rodar no computador</a><a href="#levar">Levar o resultado</a><a href="#testar">Testar</a><a href="#problemas">Problemas</a><a href="#glossario">Glossário</a><a href="#tecnica">Parte técnica</a></nav>
+
+<h2 id="ja">Usar agora, sem instalar</h2>
+<a class="botao" href="https://ridd1kulusc0d3r.github.io/Boitata/">Abrir o Boitatá</a>
+<p>Clique em <b>ransomware</b>, no alto da página. Se a tabela de técnicas aparecer, está funcionando. O texto que você cola é lido dentro do navegador e não é enviado a lugar nenhum.</p>
+
+<h2 id="tela">A tela, número por número</h2>
+<figure><img src="img/tela.png" width="1560" height="1382" alt="Página do Boitatá com o exemplo de ransomware e marcadores de 1 a 9"><figcaption>O exemplo “ransomware” com o SIEM em Wazuh.</figcaption></figure>
+<div class="rol"><table><tr><th></th><th>O que é</th><th>O que fazer</th></tr>
+<tr><td><span class="n">1</span></td><td>Exemplos prontos</td><td>Clique para preencher e mapear de uma vez.</td></tr>
+<tr><td><span class="n">2</span></td><td>Texto</td><td>Cole o trecho do relatório, <b>em inglês</b>.</td></tr>
+<tr><td><span class="n">3</span></td><td>Mapear</td><td>Clique depois de colar ou editar.</td></tr>
+<tr><td><span class="n">4</span></td><td>Confiança mínima</td><td>Mais alta: menos técnicas, mais certeza. Comece em 35%.</td></tr>
+<tr><td><span class="n">5</span></td><td>SIEM</td><td>Escolha a linguagem das queries.</td></tr>
+<tr><td><span class="n">6</span></td><td>Camada do Navigator</td><td>Baixa um JSON para abrir na matriz ATT&amp;CK.</td></tr>
+<tr><td><span class="n">7</span></td><td>Relatório</td><td>Baixa tudo em Markdown.</td></tr>
+<tr><td><span class="n">8</span></td><td>Resumo</td><td>Quantas frases foram lidas e quantas ficaram de fora.</td></tr>
+<tr><td><span class="n">9</span></td><td>Técnica</td><td>Abra as setas: evidências, hunting e defesa.</td></tr></table></div>
+<figure><img src="img/tecnica.png" width="1380" height="1196" alt="Técnica T1021 aberta, com evidência, duas queries para Wazuh, telemetria, D3FEND, RE&amp;CT e mitigações"><figcaption>Uma técnica aberta. Leia primeiro a evidência, depois copie a query.</figcaption></figure>
+
+<h2 id="exercicio">Exercício de 5 minutos: ache os erros</h2>
+<p>O modelo erra cerca de 3 em cada 10 frases. Usar bem é saber conferir. O exemplo de ransomware tem erros reais, deixados ali para você treinar.</p>
+<ol><li>Clique em <b>ransomware</b>.</li><li>Em cada técnica, abra <b>evidências</b>.</li><li>Pergunte: “esta frase descreve mesmo esta técnica?”</li><li>No fim da tabela, abra <b>frase(s) sem técnica</b>.</li></ol>
+<p>São <b>duas técnicas erradas</b> e <b>uma frase boa descartada</b>. Procure antes de abrir a resposta.</p>
+<details><summary>Ver a resposta</summary>
+<div class="rol"><table><tr><th>Frase</th><th>O que ele disse</th><th>O certo</th></tr>
+<tr><td>created a new local administrator account</td><td>T1078 Valid Accounts, 44%</td><td>T1136 Create Account</td></tr>
+<tr><td>encrypted files on the victim's network shares</td><td>T1135 Network Share Discovery, 38%</td><td>T1486 Data Encrypted for Impact</td></tr>
+<tr><td>exfiltrated to MEGA cloud storage using Rclone</td><td>Descartou como fora do domínio</td><td>T1567, que era o palpite dele, com 96%</td></tr></table></div>
+<p>Repare que os dois erros têm confiança abaixo de 50%. É por aí que se começa a conferência, mas confiança alta também pode estar errada.</p>
+<figure><img src="img/revisar.png" alt="Painel de frases sem técnica com a frase do Rclone e o palpite T1567 com 96%"><figcaption>O painel de frases sem técnica mostra o motivo e o palpite.</figcaption></figure></details>
+
+<h2 id="ler">Ler o resultado</h2>
+<figure><svg viewBox="0 0 780 250" role="img" aria-label="Cada frase passa pela medida de surpresa, depois pela confiança mínima; se passar nas duas, vira técnica; se não, vai para conferência manual" width="100%">
+<defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a968c"/></marker></defs>
+<g fill="#161a21" stroke="#3a404c"><rect x="5" y="40" width="140" height="64" rx="8"/><rect x="205" y="40" width="160" height="64" rx="8"/><rect x="425" y="40" width="160" height="64" rx="8"/><rect x="205" y="170" width="380" height="60" rx="8"/></g><rect x="645" y="40" width="130" height="64" rx="8" fill="#e8590c"/>
+<g fill="#e8e6e1" text-anchor="middle" font-size="16" font-weight="600"><text x="75" y="78">Uma frase</text><text x="285" y="68">Parece CTI?</text><text x="505" y="68">Tem certeza?</text><text x="710" y="68" fill="#fff">Técnica</text><text x="395" y="196">Frases sem técnica</text></g>
+<g fill="#aaa69c" text-anchor="middle" font-size="13"><text x="285" y="89">surpresa até 5,33</text><text x="505" y="89">confiança mínima</text><text x="710" y="89" fill="#fff">+ queries e defesa</text><text x="395" y="216">você confere o palpite</text><text x="395" y="62">sim</text><text x="615" y="62">sim</text><text x="303" y="142">não</text><text x="523" y="142">não</text></g>
+<g stroke="#9a968c" stroke-width="1.5" marker-end="url(#s)"><path d="M147 72H202"/><path d="M367 72H422"/><path d="M587 72H642"/><path d="M285 106V167"/><path d="M505 106V167"/></g></svg><figcaption>O caminho de cada frase.</figcaption></figure>
+<ul><li><b>Confiança</b> é a certeza do modelo entre 144 técnicas, não a chance de ele estar certo.</li>
+<li><b>Fora do domínio</b> quer dizer que o texto não se parece com o que ele leu no treino. Português cai aqui: traduza antes.</li>
+<li><b>Uma ação por frase.</b> “Criou uma tarefa e usou Mimikatz” tende a perder uma das duas. Separe em duas frases.</li>
+<li><b>As queries são da técnica, não da frase.</b> O relato fala de RDP e a regra pode ser sobre outro serviço remoto. Leia o título antes de copiar e rode no seu ambiente antes de criar alerta.</li></ul>
+
+<h2 id="instalar">Rodar no computador</h2>
+<p>Serve para usar offline ou pela linha de comando. Escolha o seu sistema.</p>
+<div class="abas"><input type="radio" name="so" id="so1" checked><label for="so1">Windows</label><input type="radio" name="so" id="so2"><label for="so2">macOS</label><input type="radio" name="so" id="so3"><label for="so3">Linux</label>
+<div class="aba a1"><ol><li>Instale o Python em <a href="https://www.python.org/downloads/">python.org/downloads</a> e marque <b>Add python.exe to PATH</b>.</li><li>Baixe o <a href="https://github.com/Ridd1kulusC0d3r/Boitata/archive/refs/heads/main.zip">ZIP do projeto</a> e extraia. Não rode de dentro do ZIP.</li><li>Dê dois cliques em <code>abrir.bat</code>.</li></ol><p>O navegador abre sozinho. Deixe a janela preta aberta enquanto usa. Nos comandos deste guia, use <code>py</code> se <code>python</code> não for encontrado.</p></div>
+<div class="aba a2"><ol><li>Instale o Python em <a href="https://www.python.org/downloads/">python.org/downloads</a>.</li><li>Baixe o <a href="https://github.com/Ridd1kulusC0d3r/Boitata/archive/refs/heads/main.zip">ZIP do projeto</a> e extraia.</li><li>Abra o Terminal, digite <code>cd </code> (com espaço), arraste a pasta para a janela e aperte Enter.</li><li>Rode <code>python3 abrir.py</code>.</li></ol><p>Também dá para usar dois cliques em <code>abrir.command</code>, mas o macOS pode bloquear arquivos baixados da internet. Nos comandos deste guia, troque <code>python</code> por <code>python3</code>.</p></div>
+<div class="aba a3"><pre><code>git clone https://github.com/Ridd1kulusC0d3r/Boitata.git
+cd Boitata
+python3 abrir.py</code></pre><p>Nos comandos deste guia, troque <code>python</code> por <code>python3</code>.</p></div></div>
+<p>A página não precisa de mais nada. A linha de comando e os testes precisam do NumPy:</p>
+<pre><code>python -m pip install -r requirements.txt</code></pre>
+
+<h2 id="levar">Levar o resultado</h2>
+<h3>Para a matriz ATT&amp;CK</h3><p>Baixe a camada, abra o <a href="https://mitre-attack.github.io/attack-navigator/">ATT&amp;CK Navigator</a> e escolha <i>Open Existing Layer</i> → <i>Upload from local</i>.</p>
+<h3>Relatório completo em HTML</h3><p>Só pela linha de comando. Traz cadeia de ataque, indicadores, hunting, defesa e resposta.</p>
+<pre><code>python boitata.py relatorio exemplos/2-ransomware.txt --formato html --siem splunk wazuh --saida relatorio.html</code></pre>
+<figure><img src="img/relatorio.png" width="1620" height="1350" alt="Início do relatório HTML com sumário e cadeia de ataque por tática"><figcaption>O começo do relatório gerado pelo comando acima.</figcaption></figure>
+<h3>Outros comandos úteis</h3>
+<div class="rol"><table><tr><th>Quero</th><th>Comando</th></tr>
+<tr><td>Só as queries de uma técnica</td><td><code>python boitata.py caca T1003 --siem wazuh</code></td></tr>
+<tr><td>Extrair IPs, domínios e hashes</td><td><code>python boitata.py iocs analise.txt</code></td></tr>
+<tr><td>Mapear um post da web</td><td><code>python boitata.py relatorio https://…</code></td></tr>
+<tr><td>Arquivos para o DeTT&amp;CT</td><td><code>python boitata.py relatorio analise.txt --dettect caso</code></td></tr></table></div>
+<p>Todas as opções: <a href="https://github.com/Ridd1kulusC0d3r/Boitata/blob/main/docs/USO.md">docs/USO.md</a>.</p>
+
+<h2 id="testar">Testar</h2>
+<h3>Teste rápido, no olho</h3><p>Abra a página e clique nos três exemplos. O resumo precisa dizer:</p>
+<div class="rol"><table><tr><th>Exemplo</th><th>Frases</th><th>Fora do domínio</th><th>Técnicas</th></tr><tr><td>phishing</td><td>6</td><td>0</td><td>6</td></tr><tr><td>ransomware</td><td>8</td><td>1</td><td>7</td></tr><tr><td>fora do assunto</td><td>3</td><td>3</td><td>0</td></tr></table></div>
+<h3>Teste completo, um comando</h3>
+<pre><code>python -m pip install -r requirements.txt
+python testar.py</code></pre>
+<p>No fim aparece <b>TUDO CERTO</b> ou <b>ALGO FALHOU</b>, com o que deu errado. O resultado fica em <code>relatorio-de-teste.md</code>. Sem Node.js, o teste de JavaScript é pulado e o resto continua valendo.</p>
+<h3>Testar a página também</h3><p>Um navegador de verdade clica em cada botão e confere os downloads.</p>
+<pre><code>python -m pip install playwright
+python -m playwright install chromium
+python testar.py --navegador</code></pre>
+<p>Para testar a versão publicada: <code>python testes/navegador.py --url https://ridd1kulusc0d3r.github.io/Boitata/</code></p>
+<h3>Testar com um relatório seu</h3><ol><li>Escolha um relatório público que já traga a tabela de técnicas ATT&amp;CK no fim.</li><li>Cole só o texto, sem a tabela.</li><li>Compare as duas listas, no nível pai (T1059, não T1059.001).</li><li>Anote acertos, erros e o que faltou.</li></ol>
+
+<h2 id="problemas">Problemas comuns</h2>
+<div class="rol"><table><tr><th>O que acontece</th><th>O que fazer</th></tr>
+<tr><td>Aviso “precisa de um servidor local”</td><td>Você abriu o <code>index.html</code> direto. Rode <code>python abrir.py</code> ou use a versão online.</td></tr>
+<tr><td>Fica em “carregando o modelo…”</td><td>Recarregue com Ctrl+Shift+R (Cmd+Shift+R no Mac). São cerca de 3 MB na primeira vez.</td></tr>
+<tr><td>Tudo sai fora do domínio</td><td>O texto está em português ou não descreve ações de um ataque. Traduza para inglês.</td></tr>
+<tr><td>“Nenhuma frase passou da confiança mínima”</td><td>Baixe a confiança e abra o painel de frases sem técnica.</td></tr>
+<tr><td>Uma frase sumiu do resumo</td><td>Frases com menos de 25 caracteres são ignoradas.</td></tr>
+<tr><td><code>python</code> não encontrado</td><td>Tente <code>py</code> (Windows) ou <code>python3</code> (macOS e Linux).</td></tr>
+<tr><td>“Falta o NumPy”</td><td><code>python -m pip install -r requirements.txt</code></td></tr>
+<tr><td>A query não acha nada no Wazuh</td><td>Troque DQL por Lucene na busca e confira os nomes dos campos em <code>wazuh-alerts-*</code>.</td></tr></table></div>
+
+<h2 id="glossario">Glossário</h2>
+<div class="rol"><table><tr><td><b>CTI</b></td><td>Inteligência de ameaças: relatos de como atacantes agem.</td></tr><tr><td><b>ATT&amp;CK</b></td><td>Catálogo da MITRE com táticas (o objetivo) e técnicas (o jeito), como T1003.</td></tr><tr><td><b>SIEM</b></td><td>Sistema que junta logs e dispara alertas: Splunk, Elastic, Wazuh.</td></tr><tr><td><b>Hunting</b></td><td>Procurar sinais de ataque nos logs antes de existir um alerta.</td></tr><tr><td><b>Sigma</b></td><td>Formato aberto de regra de detecção, convertido aqui para cada SIEM.</td></tr><tr><td><b>D3FEND</b></td><td>Catálogo da MITRE com contramedidas.</td></tr><tr><td><b>RE&amp;CT</b></td><td>Catálogo de ações de resposta a incidentes.</td></tr><tr><td><b>Telemetria</b></td><td>Os logs necessários para enxergar a técnica.</td></tr><tr><td><b>IOC</b></td><td>Indicador deixado por um ataque: IP, domínio, hash.</td></tr></table></div>
+
+<h2 id="tecnica">Parte técnica</h2>
+<p>O modelo é um GPT de 2 milhões de parâmetros com pesos int8. Ele só aponta a técnica. Queries, contramedidas e respostas vêm de um pacote consultado pelo ID, então não são geradas pelo modelo.</p>
+<div class="rol"><table><tr><th>Medida</th><th>Valor</th></tr><tr><td>Acerto na primeira opção, em atores fora do treino</td><td>71,5%</td></tr><tr><td>Resposta certa entre as cinco primeiras</td><td>90,3%</td></tr><tr><td>Técnicas conhecidas</td><td>144, no nível pai</td></tr><tr><td>Regras de hunting no pacote</td><td>1.102</td></tr></table></div>
+<p>O que cada teste cobre e o último resultado: <a href="https://github.com/Ridd1kulusC0d3r/Boitata/blob/main/docs/TESTES.md">docs/TESTES.md</a>. Como o modelo funciona: <a href="https://github.com/Ridd1kulusC0d3r/Boitata/blob/main/docs/ARQUITETURA.md">arquitetura</a> e <a href="https://github.com/Ridd1kulusC0d3r/Boitata/blob/main/docs/MODELO.md">cartão do modelo</a>.</p>
+<p class="nota">ATT&amp;CK® e D3FEND™ são marcas da The MITRE Corporation. Projeto sem afiliação com a MITRE.</p>
+</main></body></html>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 · 2026-12-30
+Mais fácil de abrir, usar e testar. O modelo e o pacote de conhecimento não mudaram.
+
+- **Página:** painel com as frases sem técnica, o motivo e o palpite do modelo (também no relatório em Markdown); três exemplos prontos.
+- **Correção:** abrir o `index.html` com dois cliques ficava preso em “carregando o modelo…”; agora explica o que fazer.
+- **Abrir:** `abrir.py`, `abrir.bat` e `abrir.command` ligam um servidor só local e abrem o navegador.
+- **Testar:** `testar.py` roda tudo com um comando; `testes/navegador.py` usa a página num Chromium; CI em Windows, macOS e Linux.
+- **Documentação:** guia ilustrado (`docs/guia.html`), `COMECE-AQUI.md`, `docs/TESTES.md` e casos em `exemplos/`.
+
 ## 1.1.0 · 2026-12-29
 Do mapa à ação: o modelo continua o mesmo (2,1 MB); um pacote de conhecimento de 1,2 MB, consultado pelo ID da técnica, traz o resto.
 
