@@ -45,6 +45,8 @@ $ python boitata.py classificar "APT29 used Mimikatz to dump credentials from LS
 | **IOCs** | IPs, domínios, URLs, hashes, e-mails e CVEs, inclusive ofuscados (`hxxp`, `[.]`); CVE do KEV vira técnica |
 | **Sabe dizer “não sei”** | a parte geradora mede a *surpresa*; texto que não parece CTI é descartado em vez de ganhar rótulo forçado |
 
+**Boitatá Wazuh:** um irmão que lê os alertas do Wazuh (`wazuh-alerts-*`, só leitura) e junta eventos em incidentes ATT&CK por host: [wazuh/](wazuh/).
+
 ## Comece em um minuto
 
 ```bash

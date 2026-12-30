@@ -1,0 +1,81 @@
+{
+ "origem": "wazuh/exemplos/otrf_validacao.ndjson.gz",
+ "resumo": {
+  "eventos": 1166,
+  "hosts": 1,
+  "com_tecnica_modelo": 3,
+  "com_tecnica_regra": 0,
+  "anomalos": 0,
+  "incidentes": 1,
+  "por_severidade": {
+   "média": 1
+  }
+ },
+ "incidentes": [
+  {
+   "host": "WORKSTATION5",
+   "inicio": "2020-10-22T01:54:23.975+0000",
+   "fim": "2020-10-22T01:54:28.749+0000",
+   "eventos": 3,
+   "anomalos": 0,
+   "nivel_wazuh_max": 0,
+   "tecnicas": [
+    {
+     "tecnica": "T1505",
+     "nome": "Server Software Component",
+     "taticas": [
+      "persistence"
+     ],
+     "eventos": 1,
+     "prob_max": 0.6161,
+     "fontes": [
+      "modelo"
+     ],
+     "primeiro": "2020-10-22T01:54:28.749+0000",
+     "evidencias": [
+      {
+       "timestamp": "2020-10-22T01:54:28.749+0000",
+       "texto": "sec 4688 | img c:\\windows\\system32\\whoami.exe | cmd whoami | par c:\\windows\\system32\\cmd.exe | quem <u>",
+       "prob": 0.6161,
+       "regra": "Evento convertido (sem regra do Wazuh)",
+       "id": ""
+      }
+     ]
+    },
+    {
+     "tecnica": "T1218",
+     "nome": "System Binary Proxy Execution",
+     "taticas": [
+      "stealth"
+     ],
+     "eventos": 2,
+     "prob_max": 0.8645,
+     "fontes": [
+      "modelo"
+     ],
+     "primeiro": "2020-10-22T01:54:23.975+0000",
+     "evidencias": [
+      {
+       "timestamp": "2020-10-22T01:54:23.975+0000",
+       "texto": "sec 4688 | img c:\\windows\\system32\\cmstp.exe | cmd \"c:\\windows\\system32\\cmstp.exe\" /s c:\\programdata\\<tid>_uacbypass.inf /au | par c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe | quem <u>",
+       "prob": 0.7822,
+       "regra": "Evento convertido (sem regra do Wazuh)",
+       "id": ""
+      },
+      {
+       "timestamp": "2020-10-22T01:54:23.985+0000",
+       "texto": "sysmon 1 | img c:\\windows\\system32\\cmstp.exe | cmd \"c:\\windows\\system32\\cmstp.exe\" /s c:\\programdata\\<tid>_uacbypass.inf /au | par c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe | pcmd \"c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe\" | usuario <u>",
+       "prob": 0.8645,
+       "regra": "Evento convertido (sem regra do Wazuh)",
+       "id": ""
+      }
+     ]
+    }
+   ],
+   "severidade": "média",
+   "pontos": 6,
+   "cadeia": "T1505 → T1218",
+   "id": "BW-0001"
+  }
+ ]
+}

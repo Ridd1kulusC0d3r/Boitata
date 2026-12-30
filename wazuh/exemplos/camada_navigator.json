@@ -1,0 +1,32 @@
+{
+ "name": "Boitatá Wazuh · wazuh/exemplos/otrf_validacao.ndjson.gz",
+ "domain": "enterprise-attack",
+ "versions": {
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ },
+ "description": "Gerada pelo Boitatá Wazuh a partir de alertas do Wazuh (classificação automática: revise as evidências).",
+ "techniques": [
+  {
+   "techniqueID": "T1505",
+   "score": 1,
+   "enabled": true,
+   "comment": "BW-0001 WORKSTATION5 (média)"
+  },
+  {
+   "techniqueID": "T1218",
+   "score": 1,
+   "enabled": true,
+   "comment": "BW-0001 WORKSTATION5 (média)"
+  }
+ ],
+ "gradient": {
+  "colors": [
+   "#fff3c4",
+   "#ffb36b",
+   "#e8590c"
+  ],
+  "minValue": 0,
+  "maxValue": 1
+ }
+}

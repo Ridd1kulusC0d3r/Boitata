@@ -1,0 +1,11 @@
+{
+ "dataset": "otrf:psh_cmstp_execution_bypassuac",
+ "titulo": "CMSTP Proxy Execution",
+ "tecnicas": [
+  "T1218"
+ ],
+ "eventos": 1166,
+ "arquivo_original": "datasets/atomic/windows/defense_evasion/host/psh_cmstp_execution_bypassuac.zip",
+ "fonte": "OTRF Security-Datasets (https://github.com/OTRF/Security-Datasets), licença MIT",
+ "aviso": "Eventos reais de laboratório convertidos para o formato do Wazuh; o bloco rule é um marcador, não uma regra disparada."
+}
