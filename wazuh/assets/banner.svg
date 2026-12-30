@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-labelledby="t">
+  <title id="t">Boitatá Wazuh — alertas do Wazuh viram incidentes ATT&amp;CK. Um GPT minúsculo, treinado do zero em telemetria de ataque.</title>
+  <defs>
+    <linearGradient id="corpo" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a1e00"/><stop offset=".55" stop-color="#e8590c"/><stop offset="1" stop-color="#ffb36b"/>
+    </linearGradient>
+    <radialGradient id="brilho" cx=".25" cy=".45" r=".6"><stop offset="0" stop-color="#e8590c" stop-opacity=".22"/><stop offset="1" stop-color="#e8590c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="olho" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffb36b"/><stop offset="1" stop-color="#e8590c"/></radialGradient>
+  </defs>
+  <rect width="1280" height="400" fill="#0f1115"/>
+  <rect width="1280" height="400" fill="url(#brilho)"/>
+  <!-- fluxo de alertas do Wazuh: a maioria é pano de fundo; alguns acendem e viram incidente -->
+  <g transform="translate(1040 96)"><rect x="0" y="0" width="190" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="16" width="150" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="32" width="150" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="48" width="120" height="8" rx="2" fill="#e8590c"/><rect x="0" y="64" width="190" height="8" rx="2" fill="#e8590c" opacity=".8"/><rect x="0" y="80" width="140" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="96" width="150" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="112" width="170" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="128" width="170" height="8" rx="2" fill="#e8590c"/><rect x="0" y="144" width="140" height="8" rx="2" fill="#ffb36b"/><rect x="0" y="160" width="150" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="176" width="170" height="8" rx="2" fill="#1b1f27"/><rect x="0" y="192" width="170" height="8" rx="2" fill="#1b1f27"/></g>
+  <g transform="translate(1040 96)" fill="none" stroke="#e8590c" stroke-width="2" opacity=".55"><path d="M196 52 h18 v80 h-18"/></g>
+  <!-- serpente -->
+  <g transform="translate(70 40) scale(2.5)">
+    <path d="M26 104 C 26 76, 98 86, 98 60 C 98 38, 46 44, 46 30 C 46 22, 56 18, 66 20" fill="none" stroke="url(#corpo)" stroke-width="13" stroke-linecap="round"/>
+    <g fill="#0f1115" opacity=".55"><circle cx="34" cy="90" r="2"/><circle cx="52" cy="82" r="2"/><circle cx="72" cy="78" r="2"/><circle cx="90" cy="70" r="2"/><circle cx="88" cy="52" r="2"/><circle cx="68" cy="46" r="2"/><circle cx="52" cy="38" r="2"/></g>
+    <circle cx="72" cy="22" r="12" fill="url(#corpo)"/><circle cx="74" cy="21" r="6.5" fill="url(#olho)"/><ellipse cx="74" cy="21" rx="1.6" ry="4.6" fill="#0f1115"/>
+    <g fill="#ffb36b"><circle cx="96" cy="16" r="2.4"/><circle cx="106" cy="26" r="1.8"/><circle cx="102" cy="38" r="1.3"/></g>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+    <text x="440" y="170" font-size="84" font-weight="800" fill="#e8e6e1" letter-spacing="2">Boitat<tspan fill="#e8590c">á</tspan> <tspan fill="#ffb36b" font-weight="700">Wazuh</tspan></text>
+    <text x="444" y="222" font-size="28" fill="#ffb36b" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace">alerta → técnica → incidente</text>
+    <text x="444" y="274" font-size="22" fill="#9a968c">Lê o wazuh-alerts-* (só leitura), aponta a técnica ATT&amp;CK</text>
+    <text x="444" y="304" font-size="22" fill="#9a968c">de cada evento e junta tudo em incidentes por host. NumPy puro.</text>
+  </g>
+</svg>
