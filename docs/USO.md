@@ -1,5 +1,7 @@
 # Guia de uso
 
+Referência da linha de comando. Para começar pela página, com imagens: [guia ilustrado](https://ridd1kulusc0d3r.github.io/Boitata/docs/guia.html).
+
 Requisitos: Python 3.10+ e NumPy. Nada mais. A primeira chamada lê `modelo/modelo.bin` (2 MB) e responde em décimos de segundo.
 
 ```bash
@@ -130,10 +132,11 @@ python boitata.py gerar "APT29 has used" -n 40 --ousadia 0.7 --semente 1
 ## Página no navegador
 
 ```bash
-python -m http.server 8000      # na raiz do repositório
+python abrir.py      # porta 8000 ou a próxima livre; só esta máquina enxerga
 ```
 
-Abra http://localhost:8000. Tudo roda no navegador. Com o GitHub Pages ligado no repositório, a mesma página funciona online.
+Tudo roda no navegador. A mesma página está em https://ridd1kulusc0d3r.github.io/Boitata/. As frases que ficaram sem técnica
+aparecem no fim da tabela, com o motivo e o palpite do modelo.
 
 ## Em Python
 

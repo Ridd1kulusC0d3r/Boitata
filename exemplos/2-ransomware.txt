@@ -1,0 +1,8 @@
+The threat actor gained initial access by exploiting a public-facing VPN appliance.
+After gaining access, the operators created a new local administrator account named support.
+They disabled Windows Defender and cleared the Windows event logs.
+The actor used RDP to move laterally to the domain controller.
+The attackers dumped the NTDS.dit database using ntdsutil.
+Files were exfiltrated to MEGA cloud storage using Rclone.
+The ransomware deleted volume shadow copies with vssadmin to inhibit system recovery.
+The ransomware encrypted files on the victim's network shares.

@@ -16,6 +16,8 @@ Para cada técnica, entrega queries de hunting prontas (Splunk, Elastic, Defende
 contramedidas D3FEND, ações de resposta RE&CT, controles do CTID e a telemetria necessária no formato do DeTT&CT.
 Roda no navegador ou num terminal com NumPy, sem servidor, sem API e sem mandar seu texto para lugar nenhum.
 
+**[Abrir no navegador](https://ridd1kulusc0d3r.github.io/Boitata/)** · [Guia ilustrado](https://ridd1kulusc0d3r.github.io/Boitata/docs/guia.html) · [Comece aqui](COMECE-AQUI.md) · [Como testar](docs/TESTES.md)
+
 > **In English.** A 2M-parameter GPT trained from scratch on MITRE ATT&CK. Paste threat-intel text and it maps each sentence to
 > one of 144 ATT&CK techniques, abstains on text that doesn't look like CTI, and exports an ATT&CK Navigator layer. 2 MB of int8
 > weights; pure-JavaScript and NumPy inference. A 1.2 MB knowledge pack adds, per technique, SigmaHQ hunting queries converted
@@ -55,7 +57,7 @@ python boitata.py relatorio relatorio.txt --navigator camada.json
 Ou a página, que roda inteira no navegador:
 
 ```bash
-python -m http.server 8000                     # e abra http://localhost:8000
+python abrir.py                                # abre o navegador sozinho; no Windows, dois cliques em abrir.bat
 ```
 
 Relatório completo, com hunting para o seu SIEM e arquivos do DeTT&CT:
@@ -65,7 +67,13 @@ python boitata.py relatorio analise.txt --formato html --saida relatorio.html --
 python boitata.py caca T1003 T1059 --siem kql          # só as queries, sem o modelo
 ```
 
-Guia completo: [docs/USO.md](docs/USO.md). Pacote de conhecimento: [docs/CONHECIMENTO.md](docs/CONHECIMENTO.md).
+Confira se está tudo certo na sua máquina:
+
+```bash
+python testar.py                               # termina em TUDO CERTO
+```
+
+Todos os comandos: [docs/USO.md](docs/USO.md). Pacote de conhecimento: [docs/CONHECIMENTO.md](docs/CONHECIMENTO.md).
 
 ```console
 $ python boitata.py relatorio analise.txt
@@ -114,7 +122,8 @@ aprende a continuar texto de CTI. Por cima do que aprendeu, a média do estado f
 | [`ferramentas/montar_conhecimento.py`](ferramentas/montar_conhecimento.py) | remonta o pacote a partir das fontes (pySigma só aqui) |
 | [`js/modelo.js`](js/modelo.js) · [`index.html`](index.html) | a mesma conta em JavaScript puro e a página |
 | [`treino/`](treino/) | corpus, BPE, modelo em JAX, AdamW escrito à mão, medidas e exportação int8 |
-| [`testes/`](testes/) | NumPy e JS conferidos contra o JAX |
+| [`testes/`](testes/) · [`testar.py`](testar.py) | NumPy e JS conferidos contra o JAX, exemplos e a página num navegador |
+| [`abrir.py`](abrir.py) · [`exemplos/`](exemplos/) | servidor local da página e casos de demonstração |
 
 Detalhes: [arquitetura](docs/ARQUITETURA.md) · [treinar de novo](docs/TREINO.md) (43 min em CPU de 4 núcleos).
 

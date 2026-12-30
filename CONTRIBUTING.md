@@ -7,8 +7,7 @@ inferência sem dependências além de NumPy (Python) e nenhuma (navegador).
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s testes -v
-node testes/testes.mjs
+python testar.py                 # some --navegador se mexeu na página (veja docs/TESTES.md)
 ```
 
 - **Mudou a arquitetura, o corpus ou o treino?** Rode o ciclo completo (veja [docs/TREINO.md](docs/TREINO.md)) e atualize os
